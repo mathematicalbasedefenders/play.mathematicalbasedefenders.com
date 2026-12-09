@@ -126,7 +126,7 @@ UserSchema.static("safeFindByUsername", async function (username: string) {
 });
 
 UserSchema.static("safeFindByUserID", async function (userID: string) {
-  return this.findOne({ _id: userID })
+  return this.findById(userID)
     .select({
       emailAddress: 0,
       hashedPassword: 0
@@ -135,7 +135,7 @@ UserSchema.static("safeFindByUserID", async function (userID: string) {
 });
 
 UserSchema.static("safeLeanedFindByUserID", async function (userID: string) {
-  return this.findOne({ _id: userID })
+  return this.findById(userID)
     .select({
       emailAddress: 0,
       hashedPassword: 0
@@ -255,7 +255,7 @@ UserSchema.static("addMissingKeys", async function (id: string) {
         _.get(playerDataKeys, property) === undefined)
     ) {
       keysAdded++;
-      await User.updateOne({ _id: id }, { [property]: 0 });
+      await User.findByIdAndUpdate(id, { [property]: 0 });
     }
   }
   await playerData.save();
@@ -268,7 +268,7 @@ UserSchema.static("findByUserIDUsingAPI", async function (userID: string) {
     log.warn(`Invalid user ID for in-game API fetch: ${userID}`);
     return {};
   }
-  return this.findOne({ _id: userID })
+  return this.findById(userID)
     .select({
       username: 1,
       creationDateAndTime: 1,
