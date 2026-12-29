@@ -291,17 +291,17 @@ function sendAnswerForGameDataInput(gameData: GameData) {
   room.gameActionRecord.addAction(submissionRecord);
 
   const enemyIDsToKill = getKilledEnemyIDs(gameData);
-  killEnemyIDsInGameData(enemyIDsToKill, gameData, room);
 
-  if (enemyIDsToKill.length > 0) {
-    gameData.clearInput();
-  } else {
-    // no enemies killed on submission in
-    // multiplayer: release enemy stock
+  if (enemyIDsToKill.length === 0) {
     if (gameData instanceof MultiplayerGameData) {
       releaseEnemyStock(gameData, room);
     }
+    return;
   }
+
+  killEnemyIDsInGameData(enemyIDsToKill, gameData, room);
+  gameData.clearInput();
+  return;
 }
 
 function getKilledEnemyIDs(gameData: GameData) {
