@@ -258,15 +258,15 @@ function leaveMultiplayerRoom(socket: universal.GameWebSocket<UserData>) {
 
 function sendAnswerForGameDataInput(gameData: GameData) {
   const room = findRoomWithConnectionID(gameData.ownerConnectionID);
-  const socketID = gameData.ownerConnectionID;
+  const socketConnectionID = gameData.ownerConnectionID;
 
   if (!room) {
     // should never reach here, but here just in case.
-    log.warn(`Can't find room when sending answer for socket ID ${socketID}.`);
+    log.warn(`Can't find room to send input, socket ${socketConnectionID}.`);
     return;
   }
 
-  const ownerSocket = universal.getSocketFromConnectionID(socketID);
+  const ownerSocket = universal.getSocketFromConnectionID(socketConnectionID);
 
   const emptyPlayerData = {
     userID: null,
