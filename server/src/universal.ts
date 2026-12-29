@@ -136,6 +136,15 @@ interface UserData {
    * `false` otherwise.
    */
   joinMultiplayerRoom(roomID: string): boolean;
+
+  /**
+   * Gets the player name of the `socket`.
+   * If the socket is authenticated, the player name is the
+   * username of the account that this socket is operating as.
+   * Otherwise, it is the Guest name, which is generated on
+   * connection.
+   */
+  getOwnerPlayerName(): string;
 }
 
 type PlayerRank = {
@@ -230,6 +239,13 @@ function initializeSocket(socket: WebSocket<UserData>) {
       );
       return false;
     }
+
+  socketUserData.getPlayerName = function () {
+    if (this.loggedIn) {
+      return this.ownerUsername;
+    }
+    return this.ownerGuestName;
+  }
 
     socket.subscribe(roomID);
     room.addMember(socket);
