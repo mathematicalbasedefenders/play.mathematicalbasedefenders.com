@@ -101,18 +101,16 @@ function sendChatMessageGlobally(
   message: string,
   socket: universal.GameWebSocket<UserData>
 ) {
-  const socketUserData = socket.getUserData();
-  const connectionID = socketUserData.connectionID;
+  const socketConnectionID = socket.getUserData().connectionID;
+  const playerName = socket.getUserData().getOwnerPlayerName();
 
-  if (!connectionID) {
+  if (!socketConnectionID) {
     log.warn(`Socket has no ID.`);
     return;
   }
 
-  const playerName = universal.getNameFromConnectionID(connectionID);
-
-  if (!validateMessage(message, connectionID)) {
-    log.warn(`Bad chat validation for ${connectionID} (${playerName})`);
+  if (!validateMessage(message, socketConnectionID)) {
+    log.warn(`Bad chat validation for ${playerName})`);
     socket.send(JSON.stringify(BAD_MESSAGE_OBJECT));
     return;
   }
