@@ -349,6 +349,20 @@ function killEnemyIDsInGameData(
   }
 }
 
+function getInputValidity(input: string){
+  // e.g. --53, -3-5, and the like.
+  if (!/^-{0,1}[0-9]{1,8}$/.test(input)) {
+    return false;
+  }
+
+  // e.g. leading zeros
+  if (parseInt(input).toString() !== input.toString()){
+    return false;
+  }
+
+  return true;
+}
+
 export {
   processKeypress,
   getInputInformation,
