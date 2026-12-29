@@ -2,11 +2,9 @@ import { log } from "./log";
 import * as universal from "../universal";
 import { findRoomWithConnectionID } from "./utilities";
 import { MultiplayerRoom } from "../game/MultiplayerRoom";
-
 import { UserData } from "../universal";
-//
 import DOMPurify, { clearWindow } from "isomorphic-dompurify";
-//
+
 const BAD_MESSAGE_OBJECT = {
   message: "changeText",
   selector: "#chat-tray-error",
@@ -17,7 +15,7 @@ const CLEAR_BAD_MESSAGE_OBJECT = {
   selector: "#chat-tray-error",
   value: ""
 };
-//
+
 const MAXIMUM_CHAT_MESSAGE_LENGTH = 256;
 /**
  * Attempts to send a chat message to a scope.
