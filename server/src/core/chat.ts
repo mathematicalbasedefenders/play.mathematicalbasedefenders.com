@@ -125,15 +125,13 @@ function sendChatMessageGlobally(
  */
 function validateMessage(message: string, connectionID: string) {
   const playerName = universal.getNameFromConnectionID(connectionID);
-  const notEmpty = message !== "";
-  const notJustBlank = message.replace(/\s/g, "").length > 0;
-  const notTooLong = message.length <= MAXIMUM_CHAT_MESSAGE_LENGTH;
-  const notDangerous = DOMPurify.sanitize(message) === message;
+  const isEmpty = message === "";
+  const isBlank = message.replace(/\s/g, "").length === 0;
+  const isLong = message.length > MAXIMUM_CHAT_MESSAGE_LENGTH;
+  const isDangerous = DOMPurify.sanitize(message) === message;
   clearWindow();
-  if (!(notEmpty && notJustBlank && notTooLong && notDangerous)) {
-    log.warn(
-      `Chat message of Socket ID ${connectionID} (${playerName}) failed validation.`
-    );
+  if (isEmpty || isBlank || isLong || isDangerous){
+    log.warn(`Chat message of (${playerName}) failed validation.`);
     return false;
   }
   return true;
