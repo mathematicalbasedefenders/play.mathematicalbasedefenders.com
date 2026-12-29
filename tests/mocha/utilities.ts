@@ -197,6 +197,12 @@ function createFakeSocket(overrides: { [key: string]: any } = {}) {
     sendToastNotification(data: any) {
       toastNotifications.push(data);
     },
+    getOwnerPlayerName() {
+      if (this.loggedIn){
+        return this.ownerUsername;
+      }
+      return this.ownerGuestName;
+    },
     ...overrides
   };
   const socket = {
