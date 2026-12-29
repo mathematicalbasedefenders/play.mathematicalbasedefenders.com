@@ -253,7 +253,7 @@ function initializeSocket(socket: WebSocket<UserData>) {
       return this.ownerUsername;
     }
     return this.ownerGuestName;
-  }
+  };
 
   socket.subscribe("game");
 }
