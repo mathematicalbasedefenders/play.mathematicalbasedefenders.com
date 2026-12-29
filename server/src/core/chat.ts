@@ -128,7 +128,7 @@ function validateMessage(message: string, connectionID: string) {
   const isEmpty = message === "";
   const isBlank = message.replace(/\s/g, "").length === 0;
   const isLong = message.length > MAXIMUM_CHAT_MESSAGE_LENGTH;
-  const isDangerous = DOMPurify.sanitize(message) === message;
+  const isDangerous = DOMPurify.sanitize(message) !== message;
   clearWindow();
   if (isEmpty || isBlank || isLong || isDangerous){
     log.warn(`Chat message of (${playerName}) failed validation.`);
