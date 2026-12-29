@@ -83,27 +83,18 @@ function emulateKeypress(
 
 function processKeypress(
   socket: universal.GameWebSocket<UserData>,
-  code: string | undefined,
+  code: string,
   emulated?: boolean
 ) {
-  const connectionID = socket.getUserData().connectionID;
-  if (!connectionID) {
+  const socketConnectionID = socket.getUserData().connectionID;
+
+  if (!socketConnectionID) {
     log.warn(`Socket has no ID.`);
     return;
   }
-  // data validation point
-  if (typeof connectionID !== "string") {
-    log.warn(
-      "A keypress event that isn't associated with any socket connectionID has been fired."
-    );
-    return;
-  }
-  if (typeof code !== "string") {
-    log.warn("A keypress event that isn't a string has been fired.");
-    return;
-  }
+
   // room
-  const room = findRoomWithConnectionID(connectionID, false);
+  const room = findRoomWithConnectionID(socketConnectionID, false);
   if (room) {
     room.gameActionRecord.addAction({
       scope: "player",
@@ -117,21 +108,17 @@ function processKeypress(
     });
   }
 
-  processKeypressForRoom(connectionID, code);
+  processKeypressForRoom(socketConnectionID, code);
+  
   // non-room interactions
   if (code === "Escape") {
-    const targetSocket = globalThis.sockets.find(
-      (socket) => socket.getUserData().connectionID === connectionID
+    leaveMultiplayerRoom(socket);
+    socket.send(
+      JSON.stringify({
+        message: "changeScreen",
+        newScreen: "mainMenu"
+      })
     );
-    if (targetSocket) {
-      leaveMultiplayerRoom(targetSocket);
-      targetSocket.send(
-        JSON.stringify({
-          message: "changeScreen",
-          newScreen: "mainMenu"
-        })
-      );
-    }
   }
 }
 
