@@ -239,6 +239,10 @@ function initializeSocket(socket: WebSocket<UserData>) {
       );
       return false;
     }
+    socket.subscribe(roomID);
+    room.addMember(socket);
+    return true;
+  };
 
   socketUserData.getOwnerPlayerName = function () {
     // When a player logs in, the `ownerUsername` should
@@ -250,11 +254,6 @@ function initializeSocket(socket: WebSocket<UserData>) {
     }
     return this.ownerGuestName;
   }
-
-    socket.subscribe(roomID);
-    room.addMember(socket);
-    return true;
-  };
 
   socket.subscribe("game");
 }
