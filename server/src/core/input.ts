@@ -161,7 +161,7 @@ function processInputInformation(
 /**
  * Gets Keyboard input information
  * @param {string} code The key.code of the pressed key
- * @returns {object} An object detailing what action and argument to pass to the next function.
+ * @returns An object detailing what action and argument to pass to the next function.
  */
 function getInputInformation(code: string) {
   if (NUMBER_PAD_KEYS.includes(code)) {
