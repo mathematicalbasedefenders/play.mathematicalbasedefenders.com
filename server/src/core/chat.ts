@@ -1,7 +1,6 @@
 import { log } from "./log";
 import * as universal from "../universal";
 import { findRoomWithConnectionID } from "./utilities";
-import { Room } from "../game/Room";
 import { MultiplayerRoom } from "../game/MultiplayerRoom";
 
 import { UserData } from "../universal";
@@ -58,36 +57,34 @@ function sendChatMessageToRoom(
   message: string,
   socket: universal.GameWebSocket<UserData>
 ) {
-  const socketUserData = socket.getUserData();
-  const connectionID = socketUserData.connectionID;
+  const socketConnectionID = socket.getUserData().connectionID;
+  const playerName = socket.getUserData().getOwnerPlayerName();
 
-  if (!connectionID) {
+  if (!socketConnectionID) {
     log.warn(`Socket has no ID.`);
     return false;
   }
 
-  const playerName = universal.getNameFromConnectionID(connectionID);
-
-  if (!validateRoom(connectionID)) {
-    log.warn(`Bad chat room validation for ${connectionID} (${playerName})`);
-    return false;
-  }
-  if (!validateMessage(message, connectionID)) {
-    log.warn(`Bad chat validation for ${connectionID} (${playerName})`);
+  if (!validateMessage(message, socketConnectionID)) {
+    log.warn(`Bad chat validation for ${playerName}`);
     return false;
   }
 
-  if (!validateRoomChatMessageEligibility(connectionID)) {
-    log.warn(
-      `Bad chat room type validation for ${connectionID} (${playerName})`
-    );
+  const room = findRoomWithConnectionID(socketConnectionID, true);
+  if (!room){
+    log.warn(`Room doesn't exist for message from ${playerName}`);
     return false;
   }
 
-  const room = findRoomWithConnectionID(connectionID, true) as Room;
-  // commands
+  if (!(room instanceof MultiplayerRoom)){
+    log.warn(`Room for message from ${playerName} is not multiplayer.`);
+    return false;
+  }
+
+  // if the message starts with a "/", run the message
+  // as a command instead.
   if (message.startsWith("/")) {
-    (room as MultiplayerRoom).runChatCommand(message, { sender: socket });
+    room.runChatCommand(message, { sender: socket });
     return true;
   }
 
@@ -120,57 +117,6 @@ function sendChatMessageGlobally(
     return;
   }
   sendGlobalChatMessage(message, socket);
-}
-
-/**
- * Validates whether a room that socket `connectionID` is in actually exists for chat messages.
- * @param {string} connectionID The `connectionID`.
- * @returns `true` if room exists, `false` if it doesn't.
- */
-function validateRoom(connectionID: string) {
-  const playerName = universal.getNameFromConnectionID(connectionID);
-
-  const roomID = findRoomWithConnectionID(connectionID, true)?.id;
-  if (typeof roomID === "undefined") {
-    log.warn(
-      `Room Undefined found for Socket ID ${connectionID} (${playerName}) when validating chat message.`
-    );
-    return false;
-  }
-
-  const roomExists = globalThis.rooms.some((e) => e.id === roomID);
-  if (!roomExists) {
-    log.warn(
-      `Room doesn't exist for Socket ID ${connectionID} (${playerName}) when validating chat message.`
-    );
-    return false;
-  }
-  return true;
-}
-
-function validateRoomChatMessageEligibility(connectionID: string) {
-  const playerName = universal.getNameFromConnectionID(connectionID);
-  const roomID = findRoomWithConnectionID(connectionID, true)?.id;
-  if (typeof roomID === "undefined") {
-    log.warn(
-      `Room Undefined found for Socket ID ${connectionID} (${playerName}) when validating chat message.`
-    );
-    return false;
-  }
-
-  const room = globalThis.rooms.find((e) => e.id === roomID);
-  if (!room) {
-    log.warn(
-      `Room doesn't exist for Socket ID ${connectionID} (${playerName}) when validating chat message.`
-    );
-    return false;
-  }
-
-  if (!(room instanceof MultiplayerRoom)) {
-    return false;
-  }
-
-  return true;
 }
 
 /**
