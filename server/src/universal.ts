@@ -240,8 +240,12 @@ function initializeSocket(socket: WebSocket<UserData>) {
       return false;
     }
 
-  socketUserData.getPlayerName = function () {
-    if (this.loggedIn) {
+  socketUserData.getOwnerPlayerName = function () {
+    // When a player logs in, the `ownerUsername` should
+    // already be set for the player, but since `ownerUsername`
+    // is an optional property, I feel like it is adequate
+    // to add a guard as well.
+    if (this.loggedIn && this.ownerUsername) {
       return this.ownerUsername;
     }
     return this.ownerGuestName;
