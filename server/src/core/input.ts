@@ -305,28 +305,22 @@ function sendAnswerForGameDataInput(gameData: GameData) {
 }
 
 function getKilledEnemyIDs(gameData: GameData) {
+
+  // TODO: why are we checking input validity
+  // in the kill enemy function???????
+  if (!getInputValidity(gameData.currentInput)){
+    return [];
+  }
+
   const enemyIDsToKill: Array<string> = [];
 
   for (const enemy of gameData.enemies) {
-    // TODO: Data validation
-    if (!/^-{0,1}[0-9]{1,8}$/.test(gameData.currentInput)) {
-      // invalid input, e.g. --53, -3-5, and the like, skip processing.
-      continue;
-    }
-
-    if (
-      parseInt(gameData.currentInput).toString() !==
-      gameData.currentInput.toString()
-    ) {
-      // invalid leading zero in input, e.g. 0002, 0135
-      continue;
-    }
-
+    // gameData.enemiesToErase.push(enemy.id);
     if (enemy.check(parseInt(gameData.currentInput))) {
-      // gameData.enemiesToErase.push(enemy.id);
       enemyIDsToKill.push(enemy.id);
     }
   }
+
   return enemyIDsToKill;
 }
 
