@@ -183,19 +183,16 @@ function sendGlobalChatMessage(
   message: string,
   socket: universal.GameWebSocket<UserData>
 ) {
-  const socketUserData = socket.getUserData();
-  const connectionID = socketUserData.connectionID as string;
-  const playerName = universal.getNameFromConnectionID(connectionID);
+  const socketConnectionID = socket.getUserData().connectionID;
+  const playerName = socket.getUserData().getOwnerPlayerName();
   const messageObject = createGlobalMessageObject(
     message,
-    connectionID,
+    socketConnectionID,
     socket?.getUserData().playerRank?.color
   );
   socket.publish("game", JSON.stringify(messageObject));
   socket.send(JSON.stringify(messageObject));
   socket.send(JSON.stringify(CLEAR_BAD_MESSAGE_OBJECT));
-  log.info(
-    `Socket ID ${connectionID} (${playerName}) sent message ${message} to global chat.`
-  );
+  log.info(`${playerName} sent message ${message} to global chat.`);
 }
 export { sendChatMessage };
