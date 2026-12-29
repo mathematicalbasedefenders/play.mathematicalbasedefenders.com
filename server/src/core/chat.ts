@@ -41,14 +41,8 @@ function sendChatMessage(
       break;
     }
     default: {
-      const socketUserData = socket.getUserData();
-      const connectionID = socketUserData.connectionID;
-      const playerName = socketUserData.loggedIn
-        ? socketUserData.ownerUsername
-        : socketUserData.ownerGuestName;
-      log.warn(
-        `Unknown chat message scope: ${scope} from Socket ID ${connectionID} (${playerName})`
-      );
+      const playerName = socket.getUserData().getOwnerPlayerName();
+      log.warn(`Unknown chat message scope: ${scope} from (${playerName})`);
       break;
     }
   }
