@@ -223,8 +223,8 @@ function releaseEnemyStock(gameDataToProcess: GameData, room: Room) {
 // This just attempts to leave.
 function leaveMultiplayerRoom(socket: universal.GameWebSocket<UserData>) {
   // TODO: Implement for spectators when spectators are implemented.
-  const connectionID = socket.getUserData().connectionID;
-  const room = findRoomWithConnectionID(connectionID);
+  const socketConnectionID = socket.getUserData().connectionID;
+  const room = findRoomWithConnectionID(socketConnectionID);
 
   if (!room) {
     log.warn(`Socket tried to leave a room, but it wasn't found.`);
@@ -240,25 +240,19 @@ function leaveMultiplayerRoom(socket: universal.GameWebSocket<UserData>) {
   }
 
   if (room.playing) {
-    const gameData = utilities.findGameDataWithConnectionID(connectionID, room);
+    const gameData = utilities.findGameDataWithConnectionID(socketConnectionID, room);
     if (gameData) {
       room.abort(gameData);
     }
   }
-  if (room.mode === GameMode.DefaultMultiplayer) {
-    if (defaultMultiplayerRoomID) {
-      socket.unsubscribe(defaultMultiplayerRoomID);
-    }
-  } else if (room.mode === GameMode.CustomMultiplayer) {
-    if (!connectionID) {
-      log.warn("Socket doesn't have a connection ID when leaving room.");
-      return;
-    }
-    if (room.host?.getUserData().connectionID === connectionID) {
-      (room as MultiplayerRoom).handleHostLeave();
-    }
-    socket.unsubscribe(room.id);
+
+  if (room.mode === GameMode.CustomMultiplayer) {
+    // we already know that a CustomMultiplayer room
+    // is a Multiplayer room, hence the type assertion
+    (room as MultiplayerRoom).handleHostLeave();
   }
+
+  socket.unsubscribe(room.id);
   room.deleteMember(socket);
 }
 
