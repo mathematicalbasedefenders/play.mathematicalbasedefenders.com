@@ -65,27 +65,18 @@ const SEND_KEYS = ["Space", "Enter", "NumpadEnter"];
  */
 function emulateKeypress(
   socket: universal.GameWebSocket<UserData>,
-  code: string | undefined
+  code: string
 ) {
-  const connectionID = socket.getUserData().connectionID;
-  const playerName = universal.getNameFromConnectionID(connectionID || "");
-  if (!connectionID) {
+  const socketConnectionID = socket.getUserData().connectionID;
+  const playerName = socket.getUserData().getOwnerPlayerName();
+
+  if (!socketConnectionID) {
     log.warn(`Socket has no ID.`);
     return;
   }
-  if (typeof connectionID !== "string") {
-    log.warn(
-      "An emulated keypress event that isn't associated with any socket connectionID has been fired."
-    );
-    return;
-  }
-  log.info(
-    `Keypress ${code} emulated on Socket ID ${connectionID} (${playerName})`
-  );
-  if (typeof code !== "string") {
-    log.warn("An emulated keypress event that isn't a string has been fired.");
-    return;
-  }
+
+  log.info(`Keypress ${code} emulated on ${playerName}`);
+
   // TODO: What if player isn't in a room? (e.g. Multiplayer Room Intermission)
   processKeypress(socket, code, true);
 }
