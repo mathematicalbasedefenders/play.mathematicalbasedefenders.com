@@ -203,7 +203,7 @@ function validateCustomGameSettings(
 /**
  * Minifies the `GameData` in the context of the target's player.
  * This function should only be used when pass-by-reference, after cloning.
- * @param {[key: string]: any} gameData The game data.
+ * @param gameData The game data.
  */
 function minifySelfGameData(gameData: { [key: string]: any }) {
   // delete unnecessary keys
