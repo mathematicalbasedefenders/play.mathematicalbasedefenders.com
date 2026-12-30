@@ -47,27 +47,6 @@ const CUSTOM_SETTINGS_BOUNDARIES: { [key: string]: any } = {
 // https://stackoverflow.com/questions/52740718/test-if-a-string-is-a-valid-float-in-javascript
 const IS_NUMBER_REGEX = /^-?(?:0|[1-9]\d*)(?:\.\d+)?(?:[eE][+-]?\d+)?$/;
 
-function checkIfPropertyWithValueExists(
-  dataset: unknown,
-  targetProperty: string,
-  targetValue: string
-) {
-  if (Array.isArray(dataset)) {
-    for (let i = 0; i < dataset.length; i++) {
-      try {
-        if (dataset[i][targetProperty] === targetValue) {
-          return true;
-        }
-        // TODO: this is temporary failsafe
-      } catch (error: any) {
-        log.error(error.stack);
-        return false;
-      }
-    }
-  }
-  return false;
-}
-
 function findGameDataWithConnectionID(connectionID: string, room?: Room) {
   // if room is defined, function jumps to finding game data from that room.
   if (!room) {
@@ -532,7 +511,6 @@ const keyify = (obj: any, prefix = ""): string[] => {
 };
 
 export {
-  checkIfPropertyWithValueExists,
   findRoomWithConnectionID,
   findGameDataWithConnectionID,
   millisecondsToTime,
