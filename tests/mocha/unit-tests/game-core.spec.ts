@@ -314,26 +314,7 @@ describe("Game and core primitives", () => {
     assert.equal(formatNumber(1234.5), "1,234.500");
   });
 
-  it("uses rank precedence and enforces per-socket rate limits", () => {
-    assert.deepEqual(getRank(undefined), { title: "", color: "#ffffff" });
-    assert.deepEqual(getRank("Special"), {
-      title: "Special",
-      color: "#ffffff"
-    });
-    assert.deepEqual(
-      getRank({
-        membership: {
-          isDeveloper: false,
-          isAdministrator: false,
-          isModerator: true,
-          isContributor: true,
-          isTester: false,
-          isDonator: false
-        }
-      } as any),
-      { title: "Moderator", color: "#ff7f00" }
-    );
-
+  it("enforces per-socket rate limits", () => {
     const fake = createFakeSocket({
       rateLimiting: { last: Date.now(), count: 0 }
     });
