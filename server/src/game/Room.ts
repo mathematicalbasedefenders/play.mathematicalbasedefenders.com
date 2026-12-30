@@ -645,20 +645,13 @@ abstract class Room {
 
 function generateRoomID(length: number): string {
   const pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let current = "";
-  while (
-    current === "" ||
-    utilities.checkIfPropertyWithValueExists(
-      globalThis.rooms ?? [],
-      "connectionID",
-      current
-    )
-  ) {
+  let result = "";
+  while (result === "" || globalThis.rooms.some((e) => e.id === result)) {
     for (let i = 0; i < length; i++) {
-      current += pool[Math.floor(Math.random() * pool.length)];
+      result += pool[Math.floor(Math.random() * pool.length)];
     }
   }
-  return current;
+  return result;
 }
 
 function processKeypressForRoom(connectionID: string, code: string) {
