@@ -214,12 +214,8 @@ function minifySelfGameData(gameData: { [key: string]: any }) {
     // delete unnecessary keys
     delete gameData.enemies[enemy].requestedValue;
     // round off values
-    gameData.enemies[enemy].xPosition = parseFloat(
-      gameData.enemies[enemy].xPosition.toFixed(3)
-    );
-    gameData.enemies[enemy].sPosition = parseFloat(
-      gameData.enemies[enemy].sPosition.toFixed(3)
-    );
+    gameData.enemies[enemy].xPosition = Math.round(gameData.enemies[enemy].xPosition);
+    gameData.enemies[enemy].sPosition = Math.round(gameData.enemies[enemy].sPosition * 1000) / 1000;
   }
 }
 
