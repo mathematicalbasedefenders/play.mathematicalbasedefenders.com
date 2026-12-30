@@ -256,17 +256,15 @@ function minifySelfGameData(gameData: { [key: string]: any }) {
 }
 
 function generateConnectionID(length: number) {
-  let pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-  let current = "";
-  while (
-    current === "" ||
-    checkIfPropertyWithValueExists(globalThis.sockets, "connectionID", current)
-  ) {
+  const pool = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
+  let result = "";
+  while (result === "" || globalThis.sockets.some((e) => e.getUserData().connectionID === result)){
+    result = "";
     for (let i = 0; i < length; i++) {
-      current += pool[Math.floor(Math.random() * pool.length)];
+      result += pool[Math.floor(Math.random() * pool.length)];
     }
   }
-  return current;
+  return result;
 }
 
 function generateGuestName(length: number) {
