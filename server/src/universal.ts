@@ -9,7 +9,7 @@ import _ from "lodash";
 import {
   minifySelfGameData,
   findRoomWithConnectionID,
-  generateGuestID,
+  generateGuestName,
   generateConnectionID
 } from "./core/utilities";
 import { log } from "./core/log";
@@ -166,7 +166,7 @@ function initializeSocket(socket: WebSocket<UserData>) {
   const socketUserData = socket.getUserData();
   socketUserData.exitedOpeningScreen = false;
   socketUserData.connectionID = generateConnectionID(16);
-  socketUserData.ownerGuestName = `Guest ${generateGuestID(8)}`;
+  socketUserData.ownerGuestName = `${generateGuestName(8)}`;
   socketUserData.accumulatedMessages = 0;
   socketUserData.rateLimiting = {
     last: 1,
