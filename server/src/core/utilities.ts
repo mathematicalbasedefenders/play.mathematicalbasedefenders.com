@@ -269,18 +269,16 @@ function generateConnectionID(length: number) {
   return current;
 }
 
-function generateGuestID(length: number) {
-  let pool = "0123456789";
-  let current = "";
-  while (
-    current === "" ||
-    checkIfPropertyWithValueExists(globalThis.sockets, "ownerGuestID", current)
-  ) {
+function generateGuestName(length: number) {
+  const pool = "0123456789";
+  let result = "";
+  while (result === "" || globalThis.sockets.some((e) => e.getUserData().ownerGuestName === result)) {
+    result = "Guest ";
     for (let i = 0; i < length; i++) {
-      current += pool[Math.floor(Math.random() * pool.length)];
+      result += pool[Math.floor(Math.random() * pool.length)];
     }
   }
-  return current;
+  return result;
 }
 
 /**
@@ -547,7 +545,7 @@ export {
   validateCustomGameSettings,
   minifySelfGameData,
   generateConnectionID,
-  generateGuestID,
+  generateGuestName,
   updateSocketUserInformation,
   bulkUpdateSocketUserInformation,
   sleep,
