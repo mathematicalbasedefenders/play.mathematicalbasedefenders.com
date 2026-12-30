@@ -109,14 +109,7 @@ function millisecondsToTime(milliseconds: number) {
   return `${m}:${s}.${ms}`;
 }
 
-function getRank(data: UserInterface | string | undefined) {
-  if (typeof data === "undefined") {
-    return { title: "", color: "#ffffff" };
-  }
-  if (typeof data === "string") {
-    // Custom rank
-    return { title: data, color: "#ffffff" };
-  }
+function getRank(data: UserInterface) {
   if (data.membership.isDeveloper) {
     return { title: "Developer", color: "#ff0000" };
   }
@@ -135,7 +128,6 @@ function getRank(data: UserInterface | string | undefined) {
   if (data.membership.isDonator) {
     return { title: "Donator", color: "#26e02c" };
   }
-  // No rank
   return { title: "", color: "#ffffff" };
 }
 
