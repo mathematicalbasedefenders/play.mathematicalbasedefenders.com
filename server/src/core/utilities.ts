@@ -149,49 +149,47 @@ function validateCustomGameSettings(
       reason: `Unknown mode: ${mode}`
     };
   }
+
   let ok = true;
-  const errors: string[] = [];
+  const errors = [];
   for (const key in settings) {
     const restriction = CUSTOM_SETTINGS_BOUNDARIES[key];
-    // check numbers
     const parsedValue = settings[key].toString();
+
     if (!restriction) {
       log.warn(`${key} doesn't exist as a customizable field for custom mode.`);
       continue;
     }
-    if (restriction.type === "number") {
-      if (!IS_NUMBER_REGEX.test(parsedValue as string)) {
-        errors.push(
-          `Wrong type in ${key}: got ${typeof parsedValue}, but expected ${
-            restriction.type
-          }.`
-        );
-        ok = false;
-        continue;
-      }
-      const value = Number(parsedValue);
-      if (value < restriction.minimum) {
-        errors.push(
-          `Value too low in ${key}: got ${value}, but only allowed a number between ${restriction.minimum} and ${restriction.maximum}, inclusive.`
-        );
-        ok = false;
-        continue;
-      }
-      if (restriction.maximum < value) {
-        errors.push(
-          `Value too high in ${key}: got ${value}, but only allowed a number between ${restriction.minimum} and ${restriction.maximum}, inclusive.`
-        );
-        ok = false;
-        continue;
-      }
+
+    if (restriction.type === "number" && !IS_NUMBER_REGEX.test(parsedValue)){
+      errors.push(
+        `Wrong type in ${key}: got ${typeof parsedValue}, but expected ${
+          restriction.type
+        }.`
+      );
+      ok = false;
+      continue;
+    }
+
+    const value = Number(parsedValue);
+    if (restriction.type === "number" && value < restriction.minimum) {
+      errors.push(
+        `Value too low in ${key}: got ${value}, but only allowed a number between ${restriction.minimum} and ${restriction.maximum}, inclusive.`
+      );
+      ok = false;
+      continue;
+    }
+    if (restriction.type === "number" && restriction.maximum < value) {
+      errors.push(
+        `Value too high in ${key}: got ${value}, but only allowed a number between ${restriction.minimum} and ${restriction.maximum}, inclusive.`
+      );
+      ok = false;
+      continue;
     }
   }
+
   if (!ok) {
-    log.warn(
-      `Unable to start custom singleplayer game for a socket: ${errors.join(
-        " "
-      )}`
-    );
+    log.warn(`Unable to start custom game for a socket: ${errors.join(" ")}`);
     return {
       success: false,
       reason: `Error: ${errors.join(" ")}`
