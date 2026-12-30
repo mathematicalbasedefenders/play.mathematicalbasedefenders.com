@@ -84,19 +84,12 @@ function generateRankingPayload(rankingData: Array<any>) {
  * @returns The room if found, `null` otherwise.
  */
 function findRoomWithConnectionID(
-  connectionID: string | undefined,
+  connectionID: string,
   considerSpectators?: boolean
 ) {
-  if (typeof connectionID === "undefined") {
-    return null;
-  }
   for (let room in globalThis.rooms) {
-    if (considerSpectators) {
-      if (
-        globalThis.rooms[room].spectatorConnectionIDs.includes(connectionID)
-      ) {
-        return globalThis.rooms[room];
-      }
+    if (considerSpectators && globalThis.rooms[room].spectatorConnectionIDs.includes(connectionID)){
+      return globalThis.rooms[room];
     }
     if (globalThis.rooms[room].memberConnectionIDs.includes(connectionID)) {
       return globalThis.rooms[room];
@@ -104,6 +97,7 @@ function findRoomWithConnectionID(
   }
   return null;
 }
+
 function millisecondsToTime(milliseconds: number) {
   let m = Math.floor(milliseconds / 60000);
   let s = Math.floor((milliseconds % 60000) / 1000)
