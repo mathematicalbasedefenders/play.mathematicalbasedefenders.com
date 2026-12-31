@@ -342,26 +342,24 @@ function checkWebSocketMessageSpeeds(
   const socketsToForceDelete = [];
   for (const socket of sockets) {
     const socketUserData = socket.getUserData();
-    if (typeof socketUserData.accumulatedMessages === "number") {
-      const amount = getWebSocketMessageSpeed(socket, time);
-      if (amount > MESSAGES_PER_SECOND_LIMIT) {
-        log.warn(
-          `Disconnecting socket ${
-            socketUserData.connectionID
-          } for sending too many messages at once. (${amount} per second > ${MESSAGES_PER_SECOND_LIMIT} per second)`
-        );
-        socket?.send(
-          JSON.stringify({
-            message: "createToastNotification",
-            // TODO: Refactor this
-            text: `You're going too fast! You have been immediately disconnected.`,
-            options: { borderColor: "#ff0000" }
-          })
-        );
-        socketsToForceDelete.push(socket);
-      } else {
-        socketUserData.accumulatedMessages = 0;
-      }
+    if (typeof socketUserData.accumulatedMessages !== "number") {
+      continue;
+    }
+    const amount = getWebSocketMessageSpeed(socket, time);
+    if (amount > MESSAGES_PER_SECOND_LIMIT) {
+      log.warn(
+        `Disconnecting ${socket.getUserData().getOwnerPlayerName()} for sending too many messages at once. (${amount} per second)`
+      );
+      socket.send(
+        JSON.stringify({
+          message: "createToastNotification",
+          text: `You're going too fast! You have been immediately disconnected.`,
+          options: { borderColor: "#ff0000" }
+        })
+      );
+      socketsToForceDelete.push(socket);
+    } else {
+      socketUserData.accumulatedMessages = 0;
     }
   }
   for (const socket of socketsToForceDelete) {
